@@ -225,22 +225,36 @@ void printTopStudents() {
         return;
     }
 
-    double maxAvg = 0;
-    for (int i = 0; i < countStudents; i++)
-        if (average(students[i]) > maxAvg)
-            maxAvg = average(students[i]);
+    Student temp[MAX];
+    int n = countStudents;
+    for (int i = 0; i < n; i++)
+        temp[i] = students[i];
 
-    cout << "Топ студенты (средний балл " << maxAvg << "):\n";
-    for (int i = 0; i < countStudents; i++)
-        if (average(students[i]) == maxAvg)
-            printStudent(students[i]);
+    for (int i = 0; i < n-1; i++) {
+        for (int j = 0; j < n-i-1; j++) {
+            if (average(temp[j]) < average(temp[j+1])) {
+                Student t = temp[j];
+                temp[j] = temp[j+1];
+                temp[j+1] = t;
+            }
+        }
+    }
+
+    int topCount = n < 5 ? n : 5;
+    cout << "\nТОП " << topCount << " студентов по среднему баллу:\n";
+
+    for (int i = 0; i < topCount; i++) {
+        cout << "Средний балл: " << average(temp[i]) << endl;
+        printStudent(temp[i]);
+        cout << flush;
+    }
 }
 
 void countByGender() {
     int male = 0, female = 0;
     for (int i = 0; i < countStudents; i++) {
-        if (students[i].gender == 'M' || students[i].gender == 'm') male++;
-        else if (students[i].gender == 'F' || students[i].gender == 'f') female++;
+        if (students[i].gender == 'M') male++;
+        else if (students[i].gender == 'F') female++;
     }
     cout << "Мужчин: " << male << "\nЖенщин: " << female << endl;
 }
@@ -292,13 +306,69 @@ void printByNumberInGroup() {
     }
 }
 
+
+
+//идз
+struct Order {
+    string customerName; 
+    string workName;   
+    int quantity;      
+    int pages;       
+    string coverType;   
+    double cost;  
+    bool urgent;
+};
+
+void printLargeOrders(Order orders[], int n) {
+    cout << "Заказы с тиражом > 1000:\n";
+    for (int i = 0; i < n; i++) {
+        if (orders[i].quantity > 1000) {
+            cout << orders[i].customerName << ", " 
+                 << orders[i].workName << ", тираж: " << orders[i].quantity 
+                 << ", стоимость: " << orders[i].cost << "\n";
+        }
+    }
+}
+
+void printTotalCost(Order orders[], int n) {
+    double total = 0;
+    for (int i = 0; i < n; i++) {
+        total += orders[i].cost;
+    }
+    cout << "Сумма всех заказов: " << total << "\n";
+}
+
+void printUrgentOrders(Order orders[], int n) {
+    cout << "Срочные заказы:\n";
+    for (int i = 0; i < n; i++) {
+        if (orders[i].urgent) {
+            cout << orders[i].customerName << ", " 
+                 << orders[i].workName << ", тираж: " << orders[i].quantity 
+                 << ", стоимость: " << orders[i].cost << "\n";
+        }
+    }
+}
+
 int main() {
     loadFromFile();
 
+    const int n = 4;
+    Order orders[n] = {
+        {"Иванов Иван", "Брошюра", 500, 20, "Мягкая", 1500.0, false},
+        {"Петров Петр", "Книга", 1200, 200, "Твёрдая", 8000.0, true},
+        {"Сидоров Сидр", "Журнал", 2000, 40, "Мягкая", 3000.0, false},
+        {"Кузнецов Алексей", "Каталог", 800, 50, "Твёрдая", 4500.0, true}
+    };
+
+    printLargeOrders(orders, n);
+    cout << "\n";
+    printTotalCost(orders, n);
+    cout << "\n";
+    printUrgentOrders(orders, n);
+    cout << "\n";
     int choice;
 
     while (true) {
-        cout << "\n===== Меню =====\n";
         cout << "1. Добавить студента\n";
         cout << "2. Показать всех студентов\n";
         cout << "3. Редактировать студента\n";
