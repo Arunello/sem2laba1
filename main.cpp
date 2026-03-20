@@ -21,21 +21,18 @@ int countStudents = 0;
 
 void loadFromFile() {
     ifstream file("students.txt");
-
     if (!file) return;
 
-    while (!file.eof() && countStudents < MAX) {
+    countStudents = 0;
+    while (countStudents < MAX) {
         Student s;
-
-        getline(file, s.fio);
-        if (s.fio == "") break;
+        if (!getline(file, s.fio)) break;
+        if (s.fio.empty()) break;
 
         file >> s.gender >> s.group >> s.numberInGroup;
-
         for (int i = 0; i < 3; i++) file >> s.exams[i];
         for (int i = 0; i < 5; i++) file >> s.credits[i];
-
-        file.ignore();
+        file.ignore(1000, '\n');
 
         students[countStudents++] = s;
     }
